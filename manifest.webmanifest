@@ -1,0 +1,15 @@
+{
+  "name": "Hugo P Aluno — Treinos & Evolução",
+  "short_name": "Hugo P Aluno",
+  "description": "Portal interativo de treinos personalizados, vídeos, cronômetro e evolução do Personal Trainer Hugo P.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0A0B0E",
+  "theme_color": "#0A0B0E",
+  "lang": "pt-BR",
+  "icons": [
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

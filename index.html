@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Hugo P Aluno — Treinos & Evolução</title>
+  <meta name="description" content="Portal interativo de treinos personalizados, vídeos demonstrativos, cronômetro e evolução do Personal Trainer Hugo P." />
+  <meta name="theme-color" content="#0A0B0E" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Hugo P Aluno" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <script src="./supabase-config.js"></script>
+  <style>
+    :root { --bg:#0a0b0e; --card:#13161c; --elev:#0d1016; --line:#232834; --txt:#f4f4f5; --muted:#a1a1aa; --acc:#10b981; --acc-fg:#052e16; --acc-soft:rgba(16,185,129,.14); --acc-line:rgba(16,185,129,.4); --danger:#f43f5e; --warn:#f59e0b; }
+    html.light { --bg:#f3f5f8; --card:#fff; --elev:#f8fafc; --line:#e2e8f0; --txt:#0f172a; --muted:#64748b; --acc:#059669; --acc-fg:#fff; --acc-soft:rgba(5,150,105,.12); --acc-line:rgba(5,150,105,.35); }
+    * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    body { margin:0; font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--txt); min-height:100vh; }
+    .shell { max-width:540px; margin:0 auto; min-height:100vh; display:flex; flex-direction:column; }
+    header { position:sticky; top:0; z-index:20; background:color-mix(in srgb,var(--bg) 92%,transparent); backdrop-filter:blur(12px); border-bottom:1px solid var(--line); padding:max(env(safe-area-inset-top),12px) 16px 12px; display:flex; align-items:center; justify-content:space-between; gap:10px; }
+    .brand-row { display:flex; align-items:center; gap:10px; min-width:0; }
+    .avatar { width:40px; height:40px; border-radius:50%; object-fit:cover; border:2px solid var(--acc); background:#000; flex-shrink:0; }
+    .brand-title { font-size:12px; font-weight:800; letter-spacing:.04em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .brand-sub { font-size:11px; color:var(--acc); font-weight:600; }
+    .icon-btn { background:var(--card); border:1px solid var(--line); color:var(--txt); border-radius:12px; padding:8px 10px; font-size:12px; font-weight:700; cursor:pointer; }
+    main { flex:1; padding:14px 16px 96px; display:flex; flex-direction:column; gap:14px; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:20px; padding:16px; }
+    .card-acc { border-color:var(--acc-line); }
+    .muted { color:var(--muted); font-size:12px; }
+    .badge { display:inline-flex; align-items:center; gap:6px; padding:4px 10px; border-radius:999px; background:var(--acc-soft); border:1px solid var(--acc-line); color:var(--acc); font-size:11px; font-weight:800; }
+    h1 { margin:8px 0 4px; font-size:20px; line-height:1.25; }
+    h2 { margin:0 0 8px; font-size:15px; }
+    .progress-bar { height:8px; border-radius:999px; background:var(--elev); overflow:hidden; margin-top:8px; }
+    .progress-fill { height:100%; background:var(--acc); transition:width .25s ease; }
+    .timer-row { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+    .clock { font-size:26px; font-weight:900; font-variant-numeric:tabular-nums; }
+    .tbtns { display:flex; gap:6px; flex-wrap:wrap; }
+    .tbtn { background:var(--elev); color:var(--txt); border:1px solid var(--line); border-radius:10px; padding:8px 11px; font-weight:800; font-size:12px; cursor:pointer; }
+    .tbtn.stop { color:var(--danger); border-color:rgba(244,63,94,.45); }
+    .ex { display:flex; gap:12px; align-items:flex-start; padding:13px; border-radius:15px; background:var(--elev); border:1px solid var(--line); margin-top:10px; transition:border-color .2s; }
+    .ex.done { border-color:var(--acc-line); background:var(--acc-soft); }
+    .chk { width:24px; height:24px; border-radius:7px; border:2px solid var(--muted); background:transparent; color:var(--acc-fg); font-weight:900; cursor:pointer; flex-shrink:0; display:flex; align-items:center; justify-content:center; }
+    .ex.done .chk { background:var(--acc); border-color:var(--acc); }
+    .ex.done .ex-name { text-decoration:line-through; opacity:.7; }
+    .ex-name { font-weight:800; font-size:14px; }
+    .vid-btn { display:inline-flex; align-items:center; gap:5px; margin-top:7px; padding:5px 10px; border-radius:9px; background:rgba(244,63,94,.14); border:1px solid rgba(244,63,94,.35); color:#fb7185; font-size:11px; font-weight:800; text-decoration:none; }
+    .btn { display:flex; align-items:center; justify-content:center; gap:6px; width:100%; padding:13px 14px; border-radius:14px; font-weight:800; font-size:13px; text-decoration:none; border:none; cursor:pointer; }
+    .btn-acc { background:var(--acc); color:var(--acc-fg); }
+    .btn-sec { background:var(--elev); color:var(--txt); border:1px solid var(--line); }
+    .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+    .rpe-row { display:flex; gap:6px; overflow-x:auto; padding:4px 0; }
+    .rpe-btn { min-width:34px; height:34px; border-radius:10px; border:1px solid var(--line); background:var(--elev); color:var(--txt); font-weight:800; font-size:12px; cursor:pointer; }
+    .rpe-btn.active { background:var(--acc); color:var(--acc-fg); border-color:transparent; }
+    input { width:100%; padding:11px 12px; border-radius:12px; background:var(--elev); border:1px solid var(--line); color:var(--txt); font-size:13px; }
+    .kpi { background:var(--elev); border:1px solid var(--line); border-radius:14px; padding:10px; text-align:center; }
+    .kpi-v { font-size:18px; font-weight:900; }
+    .kpi-l { font-size:10px; color:var(--muted); margin-top:2px; }
+    nav { position:fixed; bottom:0; left:0; right:0; z-index:30; background:color-mix(in srgb,var(--card) 96%,transparent); backdrop-filter:blur(12px); border-top:1px solid var(--line); padding:8px 12px max(env(safe-area-inset-bottom),10px); }
+    .nav-inner { max-width:540px; margin:0 auto; display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
+    .nav-btn { background:transparent; border:none; color:var(--muted); padding:8px 4px; border-radius:12px; font-size:11px; font-weight:700; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:3px; }
+    .nav-btn.active { color:var(--acc); background:var(--acc-soft); }
+    .hidden { display:none !important; }
+    .install-tip { background:var(--acc-soft); border:1px solid var(--acc-line); border-radius:16px; padding:12px 14px; font-size:12px; display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div class="brand-row">
+        <img id="hdr-avatar" class="avatar" alt="Hugo P" />
+        <div style="min-width:0">
+          <div id="hdr-brand" class="brand-title">PERSONAL TRAINER | HUGO P</div>
+          <div class="brand-sub">Portal do Aluno • iPhone &amp; Android</div>
+        </div>
+      </div>
+      <button class="icon-btn" onclick="toggleTheme()" id="theme-btn">Claro</button>
+    </header>
+
+    <main>
+      <div id="install-banner" class="install-tip hidden">
+        <div id="install-text"></div>
+        <button id="install-action" class="icon-btn" style="flex-shrink:0">Instalar</button>
+      </div>
+
+      <section id="tab-workout" class="tab-pane" style="display:flex;flex-direction:column;gap:14px">
+        <div class="card card-acc">
+          <span class="badge">Treino Personalizado</span>
+          <h1 id="w-title">Treino do Dia</h1>
+          <div id="w-meta" class="muted">Carregando...</div>
+          <div style="display:flex;justify-content:space-between;margin-top:12px;font-size:12px;font-weight:700">
+            <span>Progresso da Aula</span>
+            <span id="w-progress-label" style="color:var(--acc)">0/0 feitos</span>
+          </div>
+          <div class="progress-bar"><div id="w-progress-fill" class="progress-fill" style="width:0%"></div></div>
+        </div>
+
+        <div class="card timer-row">
+          <div>
+            <div class="muted" style="font-size:11px">Cronômetro de descanso</div>
+            <div id="clock" class="clock">00:00</div>
+          </div>
+          <div class="tbtns">
+            <button class="tbtn" onclick="startRest(45)">45s</button>
+            <button class="tbtn" onclick="startRest(60)">60s</button>
+            <button class="tbtn" onclick="startRest(90)">90s</button>
+            <button class="tbtn stop" onclick="stopRest()">Zerar</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Exercícios (toque para marcar feito)</h2>
+          <div id="ex-list"></div>
+          <div id="w-notes" class="muted" style="margin-top:12px;padding:10px;border-radius:12px;background:var(--elev);border:1px solid var(--line)"></div>
+        </div>
+
+        <div class="card">
+          <h2>Finalizar &amp; Enviar Feedback ao Personal</h2>
+          <div class="muted" style="margin-bottom:6px">Esforço percebido hoje (1 = leve • 10 = máximo):</div>
+          <div id="rpe-row" class="rpe-row"></div>
+          <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px">
+            <a id="btn-finish" class="btn btn-acc" href="#" target="_blank" rel="noopener">Finalizei o Treino! Enviar no WhatsApp</a>
+            <div class="grid2">
+              <a id="btn-confirm" class="btn btn-sec" href="#" target="_blank" rel="noopener">Confirmar Aula</a>
+              <a id="btn-resched" class="btn btn-sec" href="#" target="_blank" rel="noopener">Remarcar</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-history" class="tab-pane hidden" style="display:flex;flex-direction:column;gap:14px">
+        <div class="card">
+          <h2>Meus Treinos Salvos no Celular</h2>
+          <div class="muted" style="margin-bottom:10px">Todo link de aula aberto fica salvo aqui para você acessar mesmo offline na academia.</div>
+          <div id="history-list" style="display:flex;flex-direction:column;gap:8px"></div>
+        </div>
+
+        <div class="card">
+          <h2>Sincronizar Minha Ficha Online</h2>
+          <div id="cloud-subtitle" class="muted" style="margin-bottom:10px">Conectado à nuvem Hugo P! Digite apenas seu WhatsApp com DDD para carregar seu plano e evolução.</div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <input id="cloud-phone" placeholder="Seu WhatsApp com DDD (ex: 31999990000)" />
+            <div id="cloud-advanced-fields" class="hidden" style="display:flex;flex-direction:column;gap:8px">
+              <input id="cloud-url" placeholder="URL Supabase" />
+              <input id="cloud-key" type="password" placeholder="Chave pública" />
+            </div>
+            <button class="btn btn-acc" onclick="syncStudentCloud()">Carregar Meu Plano &amp; Evolução</button>
+          </div>
+          <div id="cloud-result" style="margin-top:12px"></div>
+        </div>
+      </section>
+
+      <section id="tab-personal" class="tab-pane hidden" style="display:flex;flex-direction:column;gap:14px">
+        <div class="card" style="text-align:center">
+          <img id="card-avatar" alt="PERSONAL TRAINER | HUGO P" style="width:96px;height:96px;border-radius:50%;object-fit:cover;border:3px solid var(--acc);background:#000" />
+          <div style="margin-top:10px"><span class="badge">Conta Comercial • WhatsApp Business</span></div>
+          <h1 style="margin-top:8px">PERSONAL TRAINER | HUGO P</h1>
+          <div class="muted">Hugo Peroni • Belo Horizonte/MG • Aulas Personalizadas</div>
+          <div style="margin-top:10px;font-weight:800;font-size:14px">(31) 99302-7817</div>
+          <div style="display:flex;flex-direction:column;gap:8px;margin-top:14px">
+            <a class="btn btn-acc" href="https://wa.me/5531993027817?text=Ol%C3%A1%20Hugo!%20Estou%20chamando%20pelo%20Portal%20do%20Aluno." target="_blank" rel="noopener">Falar no WhatsApp do Hugo P</a>
+            <a class="btn btn-sec" href="https://personalhugoperoni.page.gd/wp/site/" target="_blank" rel="noopener">Acessar Site Oficial</a>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Como Instalar no iPhone (iOS) ou Android</h2>
+          <div class="muted" style="line-height:1.6">
+            <strong>No iPhone (Safari):</strong> toque em <strong>Compartilhar</strong> na barra inferior e escolha <strong>"Adicionar à Tela de Início"</strong>.<br /><br />
+            <strong>No Android (Chrome):</strong> toque no menu <strong>⋮</strong> e escolha <strong>"Instalar aplicativo"</strong>.
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <nav>
+      <div class="nav-inner">
+        <button id="nav-workout" class="nav-btn active" onclick="switchTab('workout')"><span style="font-size:17px">🏋️</span><span>Meu Treino</span></button>
+        <button id="nav-history" class="nav-btn" onclick="switchTab('history')"><span style="font-size:17px">📈</span><span>Histórico</span></button>
+        <button id="nav-personal" class="nav-btn" onclick="switchTab('personal')"><span style="font-size:17px">💬</span><span>Hugo P</span></button>
+      </div>
+    </nav>
+  </div>
+
+  <script src="./avatar-data.js"></script>
+  <script>
+    if (window.HUGOP_AVATAR_URI) {
+      document.getElementById('hdr-avatar').src = window.HUGOP_AVATAR_URI;
+      document.getElementById('card-avatar').src = window.HUGOP_AVATAR_URI;
+    }
+    const HISTORY_KEY = 'hugop_aluno_history_v1';
+    const CLOUD_CFG_KEY = 'hugop_aluno_cloud_v1';
+    const THEME_KEY = 'hugop_aluno_theme_v1';
+    let currentWorkout = null, doneSet = new Set(), selectedRpe = 8, restSec = 0, timerId = null, deferredInstallPrompt = null;
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+    }
+    function applyTheme(t) {
+      document.documentElement.classList.toggle('light', t === 'light');
+      document.getElementById('theme-btn').textContent = t === 'light' ? 'Escuro' : 'Claro';
+      localStorage.setItem(THEME_KEY, t);
+    }
+    function toggleTheme() { applyTheme(document.documentElement.classList.contains('light') ? 'dark' : 'light'); }
+    applyTheme(localStorage.getItem(THEME_KEY) || 'dark');
+
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+    if (!isStandalone && /iphone|ipad|ipod/i.test(navigator.userAgent)) {
+      const b = document.getElementById('install-banner');
+      document.getElementById('install-text').innerHTML = '<strong>Instale no iPhone:</strong> toque em <strong>Compartilhar</strong> → <strong>Adicionar à Tela de Início</strong>.';
+      document.getElementById('install-action').textContent = 'OK';
+      document.getElementById('install-action').onclick = () => b.classList.add('hidden');
+      b.classList.remove('hidden');
+    }
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault(); deferredInstallPrompt = e;
+      const b = document.getElementById('install-banner');
+      document.getElementById('install-text').innerHTML = '<strong>Instale o App Hugo P Aluno</strong> para abrir em tela cheia!';
+      const act = document.getElementById('install-action');
+      act.textContent = 'Instalar';
+      act.onclick = async () => { if (!deferredInstallPrompt) return; deferredInstallPrompt.prompt(); await deferredInstallPrompt.userChoice; deferredInstallPrompt = null; b.classList.add('hidden'); };
+      b.classList.remove('hidden');
+    });
+
+    function switchTab(id) {
+      ['workout', 'history', 'personal'].forEach((t) => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== id);
+        document.getElementById('nav-' + t).classList.toggle('active', t === id);
+      });
+      if (id === 'history') renderHistory();
+    }
+    function decodeUrlWorkout() {
+      try {
+        const param = new URLSearchParams(location.search).get('treino');
+        if (!param) return null;
+        const b64 = param.replace(/-/g, '+').replace(/_/g, '/');
+        const pad = b64 + '='.repeat((4 - (b64.length % 4)) % 4);
+        const parsed = JSON.parse(decodeURIComponent(escape(atob(pad))));
+        if (!parsed || typeof parsed.t !== 'string' || !Array.isArray(parsed.e)) return null;
+        return parsed;
+      } catch { return null; }
+    }
+    function loadHistory() { try { return JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]'); } catch { return []; } }
+    function saveToHistory(w) {
+      const hist = loadHistory().filter((h) => `${h.t}|${h.d}` !== `${w.t}|${w.d}`);
+      hist.unshift({ ...w, savedAt: new Date().toISOString() });
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(hist.slice(0, 25)));
+    }
+    function startRest(sec) {
+      restSec = sec; clearInterval(timerId); renderClock();
+      timerId = setInterval(() => { restSec = Math.max(0, restSec - 1); renderClock(); if (restSec === 0) { clearInterval(timerId); if (navigator.vibrate) navigator.vibrate([200,100,200]); } }, 1000);
+    }
+    function stopRest() { clearInterval(timerId); restSec = 0; renderClock(); }
+    function renderClock() { document.getElementById('clock').textContent = `${String(Math.floor(restSec/60)).padStart(2,'0')}:${String(restSec%60).padStart(2,'0')}`; }
+    function renderRpe() {
+      const row = document.getElementById('rpe-row'); row.innerHTML = '';
+      for (let i = 1; i <= 10; i++) {
+        const btn = document.createElement('button'); btn.type = 'button';
+        btn.className = 'rpe-btn' + (i === selectedRpe ? ' active' : ''); btn.textContent = String(i);
+        btn.onclick = () => { selectedRpe = i; renderRpe(); updateWhatsAppLinks(); };
+        row.appendChild(btn);
+      }
+    }
+    function updateWhatsAppLinks() {
+      const w = currentWorkout; if (!w) return;
+      const phone = w.p || '5531993027817';
+      const total = (w.e || []).length, done = doneSet.size;
+      document.getElementById('btn-finish').href = `https://wa.me/${phone}?text=${encodeURIComponent(`Fala Hugo! 🔥 Finalizei o treino *${w.t}* (${done}/${total} exercícios concluídos).\nEsforço percebido: *${selectedRpe}/10*.\nAluno(a): ${w.s}`)}`;
+      document.getElementById('btn-confirm').href = `https://wa.me/${phone}?text=${encodeURIComponent(`Olá Hugo! ✅ Confirmo minha presença na aula *${w.t}* (${w.d}).`)}`;
+      document.getElementById('btn-resched').href = `https://wa.me/${phone}?text=${encodeURIComponent(`Olá Hugo! 🔄 Preciso remarcar a aula *${w.t}* (${w.d}). Quais horários disponíveis?`)}`;
+    }
+    function renderWorkout(w) {
+      currentWorkout = w; doneSet = new Set();
+      document.getElementById('hdr-brand').textContent = w.b || 'PERSONAL TRAINER | HUGO P';
+      document.getElementById('w-title').textContent = w.t || 'Treino Personalizado';
+      document.getElementById('w-meta').textContent = `${w.s || 'Aluno'} • ${w.d || ''} • ${w.l || ''}`;
+      const notesEl = document.getElementById('w-notes');
+      if (w.n) { notesEl.classList.remove('hidden'); notesEl.innerHTML = `<strong>Orientações do Personal:</strong> ${w.n}`; } else { notesEl.classList.add('hidden'); }
+      const list = document.getElementById('ex-list'); list.innerHTML = '';
+      (w.e || []).forEach((ex, idx) => {
+        const div = document.createElement('div'); div.className = 'ex';
+        div.innerHTML = `<button class="chk" type="button"></button><div style="flex:1;min-width:0"><div class="ex-name">${idx+1}. ${ex.n}</div><div class="muted">${ex.s||''}${ex.c?' • '+ex.c:''}${ex.r?' • desc. '+ex.r:''}</div>${ex.o?`<div class="muted" style="font-style:italic;margin-top:3px">${ex.o}</div>`:''}${ex.v?`<a class="vid-btn" href="${ex.v}" target="_blank" rel="noopener">▶ Ver Vídeo Demonstrativo</a>`:''}</div>`;
+        const chk = div.querySelector('.chk');
+        chk.onclick = () => {
+          if (doneSet.has(idx)) { doneSet.delete(idx); div.classList.remove('done'); chk.textContent = ''; }
+          else { doneSet.add(idx); div.classList.add('done'); chk.textContent = '✓'; }
+          updateProgress(); updateWhatsAppLinks();
+        };
+        list.appendChild(div);
+      });
+      updateProgress(); renderRpe(); updateWhatsAppLinks();
+    }
+    function updateProgress() {
+      const total = (currentWorkout?.e || []).length, done = doneSet.size, pct = total > 0 ? Math.round((done/total)*100) : 0;
+      document.getElementById('w-progress-label').textContent = `${done}/${total} feitos (${pct}%)`;
+      document.getElementById('w-progress-fill').style.width = `${pct}%`;
+    }
+    function renderHistory() {
+      const list = document.getElementById('history-list'), hist = loadHistory();
+      if (!hist.length) { list.innerHTML = '<div class="muted">Nenhum treino salvo ainda.</div>'; return; }
+      list.innerHTML = '';
+      hist.forEach((h) => {
+        const btn = document.createElement('button'); btn.className = 'btn btn-sec'; btn.style.justifyContent = 'space-between';
+        const exCount = (h.e || []).length;
+        btn.innerHTML = `<div style="text-align:left;min-width:0"><div style="font-weight:800;font-size:13px">${h.t}</div><div class="muted">${h.d||''} • ${exCount} ${exCount===1?'exercício':'exercícios'}</div></div><span style="color:var(--acc);font-weight:800;font-size:12px">Abrir →</span>`;
+        btn.onclick = () => { renderWorkout(h); switchTab('workout'); };
+        list.appendChild(btn);
+      });
+    }
+    async function syncStudentCloud() {
+      const preCfg = window.HUGOP_SUPABASE_CONFIG || {};
+      const phoneRaw = document.getElementById('cloud-phone').value.replace(/\D/g, '');
+      const urlBase = (preCfg.url || document.getElementById('cloud-url').value || '').trim().replace(/\/$/, '');
+      const apiKey = (preCfg.anonKey || document.getElementById('cloud-key').value || '').trim();
+      const syncKey = (preCfg.syncKey || 'hugop_personal_main').trim();
+      const out = document.getElementById('cloud-result');
+      if (!phoneRaw) { out.innerHTML = '<div class="muted" style="color:var(--warn)">Informe seu WhatsApp com DDD.</div>'; return; }
+      localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify({ phoneRaw }));
+      out.innerHTML = '<div class="muted">Consultando sua ficha na nuvem...</div>';
+      try {
+        const headers = { apikey: apiKey };
+        if (apiKey.startsWith('eyJ')) headers.Authorization = `Bearer ${apiKey}`;
+        const res = await fetch(`${urlBase}/rest/v1/hugop_backups?id=eq.${encodeURIComponent(syncKey)}&select=payload`, { headers });
+        const rows = await res.json();
+        const payload = rows?.[0]?.payload;
+        if (!payload) throw new Error('Backup não encontrado.');
+        const tail = phoneRaw.slice(-8);
+        const st = (payload.students || []).find((s) => (s.phone || '').replace(/\D/g, '').endsWith(tail));
+        if (!st) { out.innerHTML = '<div class="muted" style="color:var(--danger)">Aluno não encontrado com este número. Confira com o Hugo P.</div>'; return; }
+        const mySessions = (payload.sessions || []).filter((s) => s.studentId === st.id);
+        const latestWeight = st.assessments?.[0]?.weightKg || '--';
+        out.innerHTML = `<div class="grid3" style="margin-bottom:10px"><div class="kpi"><div class="kpi-v" style="color:var(--acc)">${st.packageRemaining}/${st.packageTotal}</div><div class="kpi-l">Aulas Restantes</div></div><div class="kpi"><div class="kpi-v">${latestWeight}</div><div class="kpi-l">Último Peso (kg)</div></div><div class="kpi"><div class="kpi-v">${mySessions.length}</div><div class="kpi-l">Aulas na Agenda</div></div></div><div class="muted"><strong>${st.name}</strong> • Objetivo: ${st.goal}</div>`;
+        if (mySessions[0]) {
+          const s = mySessions[0];
+          const mapped = { b: payload.profile?.brandTitle || 'PERSONAL TRAINER | HUGO P', p: (payload.profile?.phone || '5531993027817').replace(/\D/g,''), s: st.name, t: s.title, d: `${s.date} • ${s.time}`, l: s.location, n: s.notes, e: (s.exercises||[]).map((ex)=>({ n:ex.name, s:`${ex.sets}x${ex.reps}`, c:ex.load, r:ex.rest, o:ex.notes||'', v:ex.videoUrl||'' })) };
+          saveToHistory(mapped); renderWorkout(mapped);
+        }
+      } catch (err) { out.innerHTML = `<div class="muted" style="color:var(--danger)">Erro ao conectar: ${err.message}</div>`; }
+    }
+    const savedCloud = JSON.parse(localStorage.getItem(CLOUD_CFG_KEY) || 'null');
+    if (savedCloud?.phoneRaw) document.getElementById('cloud-phone').value = savedCloud.phoneRaw;
+    const fromUrl = decodeUrlWorkout();
+    if (fromUrl) { saveToHistory(fromUrl); renderWorkout(fromUrl); }
+    else {
+      const hist = loadHistory();
+      if (hist.length > 0) renderWorkout(hist[0]);
+      else renderWorkout({ b:'PERSONAL TRAINER | HUGO P', p:'5531993027817', s:'Aluno(a)', t:'Treino Demonstrativo — Full Body', d:'Abra um link enviado pelo Hugo P', l:'Academia / Online', n:'Hidratação constante e foco na execução técnica.', e:[{ n:'Agachamento livre com barra', s:'4x10', c:'40kg', r:'90s', o:'Cadência controlada', v:'https://www.youtube.com/results?search_query=execucao+correta+agachamento+livre' },{ n:'Supino inclinado c/ halteres', s:'4x12', c:'18kg', r:'60s', o:'Escápulas firmes', v:'https://www.youtube.com/results?search_query=execucao+correta+supino+inclinado+halteres' },{ n:'Remada baixa na polia', s:'4x12', c:'35kg', r:'60s', o:'', v:'' }] });
+    }
+  </script>
+</body>
+</html>
